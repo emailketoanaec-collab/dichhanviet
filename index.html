@@ -169,6 +169,11 @@
     }
     .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
 
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
     .api-dot {
       width: 8px;
       height: 8px;
@@ -422,6 +427,19 @@
       color: var(--text-muted);
     }
 
+    .model-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .model-pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+
     /* Output Area */
     .output-main {
       min-height: 180px;
@@ -474,6 +492,7 @@
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 13px;
+      line-height: 1.5;
     }
     .error-banner.show { display: block; }
 
@@ -569,7 +588,7 @@
       background: var(--surface);
       border-radius: 14px;
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       max-height: 85vh;
       display: flex;
       flex-direction: column;
@@ -603,7 +622,13 @@
       background: var(--surface-2);
     }
 
-    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .field label { font-size: 13px; font-weight: 600; color: var(--text); }
     .field input, .field select {
       border: 1px solid var(--border-strong);
@@ -612,9 +637,20 @@
       font-size: 13.5px;
       outline: none;
       font-family: inherit;
+      background: #fff;
     }
     .field input:focus, .field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-    .field-hint { font-size: 12px; color: var(--text-muted); }
+    .field-hint { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+    .sync-status {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: none;
+      line-height: 1.45;
+    }
+    .sync-status.ok { display: block; background: var(--success-soft); color: #047857; border: 1px solid #a7f3d0; }
+    .sync-status.err { display: block; background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
 
     /* Glossary table */
     .glossary-add {
@@ -726,7 +762,7 @@
         📖 Từ điển <span class="badge-count" id="glossaryCount">0</span>
       </button>
       <button class="btn" id="openHistoryBtn" title="Lịch sử dịch gần đây">🕒 Lịch sử</button>
-      <button class="btn" id="openSettingsBtn" title="Cài đặt Gemini API Key">
+      <button class="btn" id="openSettingsBtn" title="Cài đặt Gemini API Key & Model">
         <span class="api-dot" id="apiDot"></span> API Key
       </button>
     </div>
@@ -849,40 +885,46 @@
       </div>
 
       <div class="panel-footer">
-        <span class="char-count" id="modelStatus">Model: gemini-2.5-flash</span>
+        <button class="model-pill-btn" id="modelStatusBtn" title="Bấm để đổi model nhanh">Model: gemini-2.5-pro ▾</button>
         <span class="char-count" id="timingInfo"></span>
       </div>
     </section>
   </main>
 
-  <!-- MODAL: SETTINGS (API KEY) -->
+  <!-- MODAL: SETTINGS (API KEY & MODELS) -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>⚙️ Cài đặt Gemini API</h3>
+        <h3>⚙️ Cài đặt Gemini API &amp; Model</h3>
         <button class="btn btn-ghost" data-close="settingsModal">✕</button>
       </div>
       <div class="modal-body">
         <div class="field">
-          <label for="apiKeyInput">Gemini API Key</label>
+          <label for="apiKeyInput">Gemini API Key (Google AI Studio)</label>
           <input type="password" id="apiKeyInput" placeholder="Dán API Key bắt đầu bằng AIza..." autocomplete="off" />
           <span class="field-hint">
-            Key chỉ lưu trong trình duyệt của máy bạn (localStorage), không gửi đi bất kỳ máy chủ trung gian nào. Lấy key miễn phí tại
+            Key chỉ lưu trong trình duyệt máy bạn (localStorage). Dùng 1 key duy nhất cho mọi model — lấy key bắt đầu bằng <strong>AIza...</strong> tại
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
           </span>
         </div>
+
         <div class="field">
-          <label for="modelSelect">Chọn Model Gemini</label>
-          <select id="modelSelect">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, chính xác, khuyên dùng)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Hiểu sắc thái &amp; ẩn ý sâu nhất)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash (Ổn định, phản hồi nhanh)</option>
-            <option value="custom">Tự nhập tên model khác...</option>
-          </select>
+          <div class="field-header-row">
+            <label for="modelSelect">Chọn Model Gemini</label>
+            <button type="button" class="btn btn-sm" id="fetchModelsBtn" title="Lấy trực tiếp toàn bộ model mới nhất khả dụng với API Key của bạn">
+              🔄 Tải model mới nhất từ API
+            </button>
+          </div>
+          <select id="modelSelect"></select>
+          <div class="sync-status" id="syncStatus"></div>
+          <span class="field-hint">
+            Mẹo: Dán API Key rồi bấm <strong>Tải model mới nhất từ API</strong> để tự động lấy toàn bộ các bản Pro mạnh nhất khả dụng trên tài khoản của bạn.
+          </span>
         </div>
+
         <div class="field" id="customModelField" style="display:none;">
           <label for="customModelInput">Tên Model tùy chỉnh</label>
-          <input type="text" id="customModelInput" placeholder="vd. gemini-2.5-flash-lite" />
+          <input type="text" id="customModelInput" placeholder="vd. gemini-3.1-pro-preview" />
         </div>
       </div>
       <div class="modal-footer">
@@ -942,14 +984,23 @@
       API_KEY: 'vk_pro_api_key',
       MODEL: 'vk_pro_model',
       CUSTOM_MODEL: 'vk_pro_custom_model',
+      FETCHED_MODELS: 'vk_pro_fetched_models',
       GLOSSARY: 'vk_pro_glossary',
       HISTORY: 'vk_pro_history',
       PREFS: 'vk_pro_prefs'
     };
 
+    const DEFAULT_MODELS = [
+      { id: 'gemini-3.1-pro-preview', label: 'gemini-3.1-pro-preview (Mạnh nhất · Hiểu sắc thái & ẩn ý cực sâu)' },
+      { id: 'gemini-3-pro-preview', label: 'gemini-3-pro-preview (Rất mạnh · Dịch tự nhiên chuẩn bản xứ)' },
+      { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (Mạnh & ổn định cao · Khuyên dùng)' },
+      { id: 'gemini-3-flash-preview', label: 'gemini-3-flash-preview (Nhanh & thông minh)' },
+      { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Siêu nhanh · Nhiều lượt miễn phí)' }
+    ];
+
     const state = {
-      dir: 'auto',          // 'auto' | 'vi-ko' | 'ko-vi'
-      tone: 'natural',      // 'natural' | 'business' | 'chat' | 'decode'
+      dir: 'auto',
+      tone: 'natural',
       imageBase64: null,
       imageMime: null,
       lastResult: null,
@@ -984,9 +1035,12 @@
     const imagePreviewBox = $('imagePreviewBox');
     const previewImg = $('previewImg');
     const inputPanel = $('inputPanel');
+    const modelSelect = $('modelSelect');
+    const syncStatus = $('syncStatus');
 
     // ====== INIT ======
     function init() {
+      populateModelSelect();
       loadSettings();
       loadGlossary();
       loadHistory();
@@ -995,25 +1049,145 @@
       sourceText.focus();
     }
 
+    function getSavedModelList() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.FETCHED_MODELS) || 'null');
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+      } catch {}
+      return DEFAULT_MODELS;
+    }
+
+    function populateModelSelect(selectedId) {
+      const models = getSavedModelList();
+      const currentVal = selectedId || localStorage.getItem(KEYS.MODEL) || 'gemini-2.5-pro';
+      modelSelect.innerHTML = '';
+
+      models.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.label || m.id;
+        modelSelect.appendChild(opt);
+      });
+
+      const customOpt = document.createElement('option');
+      customOpt.value = 'custom';
+      customOpt.textContent = 'Tự nhập tên model khác...';
+      modelSelect.appendChild(customOpt);
+
+      if ([...modelSelect.options].some(o => o.value === currentVal)) {
+        modelSelect.value = currentVal;
+      } else if (currentVal && currentVal !== 'custom') {
+        modelSelect.value = 'custom';
+        $('customModelInput').value = currentVal;
+      } else {
+        modelSelect.value = models[0]?.id || 'gemini-2.5-pro';
+      }
+      $('customModelField').style.display = modelSelect.value === 'custom' ? 'flex' : 'none';
+    }
+
     function getActiveModel() {
-      const sel = localStorage.getItem(KEYS.MODEL) || 'gemini-2.5-flash';
+      const sel = localStorage.getItem(KEYS.MODEL) || 'gemini-2.5-pro';
       if (sel === 'custom') {
-        return (localStorage.getItem(KEYS.CUSTOM_MODEL) || 'gemini-2.5-flash').trim();
+        return (localStorage.getItem(KEYS.CUSTOM_MODEL) || 'gemini-2.5-pro').trim();
       }
       return sel;
     }
 
     function loadSettings() {
       const key = localStorage.getItem(KEYS.API_KEY) || '';
-      const model = localStorage.getItem(KEYS.MODEL) || 'gemini-2.5-flash';
+      const model = localStorage.getItem(KEYS.MODEL) || 'gemini-2.5-pro';
       const customModel = localStorage.getItem(KEYS.CUSTOM_MODEL) || '';
 
       $('apiKeyInput').value = key;
-      $('modelSelect').value = model;
       $('customModelInput').value = customModel;
-      $('customModelField').style.display = model === 'custom' ? 'flex' : 'none';
-      $('apiDot').classList.toggle('ready', Boolean(key.trim()));
-      $('modelStatus').textContent = 'Model: ' + getActiveModel();
+      populateModelSelect(model);
+      $('apiDot').classList.toggle('ready', Boolean(key.trim()) && !key.trim().startsWith('AQ.'));
+      $('modelStatusBtn').textContent = 'Model: ' + getActiveModel() + ' ▾';
+    }
+
+    function checkKeyWarning(key) {
+      if (key.startsWith('AQ.')) {
+        syncStatus.className = 'sync-status err';
+        syncStatus.textContent = 'Key bắt đầu bằng "AQ." là khóa của Vertex AI / Google Cloud, không chạy được với cổng Google AI Studio. Hãy lấy key bắt đầu bằng "AIza..." tại aistudio.google.com/apikey.';
+        return true;
+      }
+      return false;
+    }
+
+    // Score models so newest Pro models always sort to the very top
+    function scoreModel(id) {
+      let score = 0;
+      const verMatch = id.match(/gemini-(\d+)(?:\.(\d+))?/i);
+      if (verMatch) {
+        score += parseInt(verMatch[1], 10) * 1000;
+        score += parseInt(verMatch[2] || '0', 10) * 100;
+      }
+      if (/ultra/i.test(id)) score += 90;
+      else if (/pro/i.test(id)) score += 70;
+      else if (/flash-lite|lite/i.test(id)) score += 20;
+      else if (/flash/i.test(id)) score += 45;
+      if (/latest/i.test(id)) score += 10;
+      if (/exp|preview/i.test(id)) score += 5;
+      return score;
+    }
+
+    async function fetchAvailableModels() {
+      const apiKey = $('apiKeyInput').value.trim();
+      if (!apiKey) {
+        syncStatus.className = 'sync-status err';
+        syncStatus.textContent = 'Hãy dán Gemini API Key (AIza...) vào ô phía trên trước khi tải danh sách model.';
+        $('apiKeyInput').focus();
+        return;
+      }
+      if (checkKeyWarning(apiKey)) return;
+
+      const btn = $('fetchModelsBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang tải...';
+      syncStatus.className = 'sync-status';
+      syncStatus.textContent = '';
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Lỗi ${res.status}`);
+        }
+
+        const rawModels = Array.isArray(data.models) ? data.models : [];
+        const filtered = rawModels
+          .filter(m => {
+            const id = (m.name || '').replace(/^models\//, '');
+            const methods = m.supportedGenerationMethods || [];
+            if (!methods.includes('generateContent')) return false;
+            if (!/^gemini-/i.test(id)) return false;
+            if (/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|bisociat/i.test(id)) return false;
+            return true;
+          })
+          .map(m => {
+            const id = m.name.replace(/^models\//, '');
+            const display = m.displayName && m.displayName !== id ? `${id} (${m.displayName})` : id;
+            return { id, label: display, _score: scoreModel(id) };
+          })
+          .sort((a, b) => b._score - a._score)
+          .map(({ id, label }) => ({ id, label }));
+
+        if (!filtered.length) {
+          throw new Error('Không tìm thấy model Gemini nào hỗ trợ dịch văn bản từ API Key này.');
+        }
+
+        localStorage.setItem(KEYS.FETCHED_MODELS, JSON.stringify(filtered));
+        const topModel = filtered[0].id;
+        populateModelSelect(topModel);
+        syncStatus.className = 'sync-status ok';
+        syncStatus.textContent = `Đã tải ${filtered.length} model khả dụng và chọn sẵn model mạnh nhất: ${topModel}. Bấm "Lưu cài đặt" để áp dụng.`;
+      } catch (err) {
+        syncStatus.className = 'sync-status err';
+        syncStatus.textContent = 'Không tải được danh sách model: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 Tải model mới nhất từ API';
+      }
     }
 
     function loadPrefs() {
@@ -1183,6 +1357,11 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
         openModal('settingsModal');
         return;
       }
+      if (apiKey.startsWith('AQ.')) {
+        showError('API Key bắt đầu bằng "AQ." thuộc Vertex AI nên không dùng được tại đây. Hãy mở mục "API Key" và dán khóa bắt đầu bằng "AIza..." lấy từ Google AI Studio.');
+        openModal('settingsModal');
+        return;
+      }
 
       const text = sourceText.value.trim();
       if (!text && !state.imageBase64) {
@@ -1232,10 +1411,18 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
         const data = await res.json();
         if (!res.ok) {
           const msg = data?.error?.message || `Lỗi API (${res.status})`;
+          if (res.status === 404 || /not found/i.test(msg)) {
+            throw new Error(`${msg}. Hãy mở mục "API Key" và bấm "Tải model mới nhất từ API" để chọn đúng model tài khoản bạn được cấp quyền.`);
+          }
+          if (res.status === 429 || /quota|rate/i.test(msg)) {
+            throw new Error(`${msg}. Model Pro có giới hạn lượt miễn phí thấp hơn Flash — bạn có thể đợi 1 phút hoặc chuyển tạm sang Flash.`);
+          }
           throw new Error(msg);
         }
 
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const textParts = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text);
+        const rawText = (textParts.length ? textParts.join('\n') : (parts[0]?.text || '')).trim();
         if (!rawText) throw new Error('Không nhận được phản hồi từ Gemini. Vui lòng thử lại.');
 
         const parsed = safeParseJson(rawText);
@@ -1389,7 +1576,6 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
 
     // ====== EVENTS & FAST WORKFLOW (Ctrl+V -> Enter -> Esc) ======
     function bindEvents() {
-      // Direction buttons
       document.querySelectorAll('.dir-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
@@ -1398,7 +1584,6 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
         });
       });
 
-      // Swap button
       $('swapBtn').addEventListener('click', () => {
         if (state.dir === 'vi-ko') state.dir = 'ko-vi';
         else if (state.dir === 'ko-vi') state.dir = 'vi-ko';
@@ -1414,7 +1599,6 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
         }
       });
 
-      // Tone buttons
       document.querySelectorAll('.tone-chip').forEach(chip => {
         chip.addEventListener('click', () => {
           document.querySelectorAll('.tone-chip').forEach(c => c.classList.remove('active'));
@@ -1430,31 +1614,23 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
         });
       });
 
-      // Textarea input & Enter key (IME-safe for Vietnamese Telex/VNI & Korean)
       sourceText.addEventListener('input', updateCharCount);
       sourceText.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey && enterToTranslate.checked) {
-          if (e.isComposing || e.keyCode === 229) return; // Chống lỗi bộ gõ IME
+          if (e.isComposing || e.keyCode === 229) return;
           e.preventDefault();
           translate();
         }
       });
 
-      // Global Paste (Ctrl+V anywhere on page)
       document.addEventListener('paste', (e) => {
         const active = document.activeElement;
-        const isOtherInput = active && active !== sourceText &&
-          (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') &&
-          !document.querySelector('.modal-backdrop.open') === false;
-
-        // If modal is open or user is typing in contextInput / settings / glossary, let default paste happen
         if (document.querySelector('.modal-backdrop.open')) return;
         if (active === contextInput) return;
 
         const items = e.clipboardData?.items;
         if (!items) return;
 
-        // Check for image first
         for (const item of items) {
           if (item.type.startsWith('image/')) {
             e.preventDefault();
@@ -1463,7 +1639,6 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
           }
         }
 
-        // Handle text paste even if textarea wasn't focused
         const pastedText = e.clipboardData.getData('text');
         if (pastedText) {
           if (active !== sourceText) {
@@ -1484,7 +1659,6 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
         }
       });
 
-      // Global Keyboard Shortcuts: Esc to clear (or close modal), Enter when image attached
       document.addEventListener('keydown', (e) => {
         const openModals = document.querySelectorAll('.modal-backdrop.open');
         if (e.key === 'Escape') {
@@ -1496,7 +1670,6 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
           }
           return;
         }
-        // If user pasted an image and hits Enter anywhere outside modals/context
         if (e.key === 'Enter' && !e.shiftKey && enterToTranslate.checked && !openModals.length) {
           const active = document.activeElement;
           if (active !== sourceText && active !== contextInput && active.tagName !== 'BUTTON') {
@@ -1508,7 +1681,6 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
         }
       });
 
-      // Drag & Drop image
       ['dragenter', 'dragover'].forEach(ev => {
         inputPanel.addEventListener(ev, (e) => {
           e.preventDefault();
@@ -1526,7 +1698,6 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
         if (file) handleImageFile(file);
       });
 
-      // Buttons
       translateBtn.addEventListener('click', translate);
       $('clearBtn').addEventListener('click', clearAll);
       $('uploadImgBtn').addEventListener('click', () => $('imageFileInput').click());
@@ -1559,17 +1730,35 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
       });
 
       // Settings Modal
-      $('openSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
-      $('modelSelect').addEventListener('change', (e) => {
+      const openSettings = () => {
+        syncStatus.className = 'sync-status';
+        syncStatus.textContent = '';
+        openModal('settingsModal');
+      };
+      $('openSettingsBtn').addEventListener('click', openSettings);
+      $('modelStatusBtn').addEventListener('click', openSettings);
+      $('fetchModelsBtn').addEventListener('click', fetchAvailableModels);
+
+      $('apiKeyInput').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (!checkKeyWarning(val)) {
+          syncStatus.className = 'sync-status';
+          syncStatus.textContent = '';
+        }
+      });
+
+      modelSelect.addEventListener('change', (e) => {
         $('customModelField').style.display = e.target.value === 'custom' ? 'flex' : 'none';
       });
       $('saveSettingsBtn').addEventListener('click', () => {
-        localStorage.setItem(KEYS.API_KEY, $('apiKeyInput').value.trim());
-        localStorage.setItem(KEYS.MODEL, $('modelSelect').value);
+        const key = $('apiKeyInput').value.trim();
+        if (checkKeyWarning(key)) return;
+        localStorage.setItem(KEYS.API_KEY, key);
+        localStorage.setItem(KEYS.MODEL, modelSelect.value);
         localStorage.setItem(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
         loadSettings();
         closeModal('settingsModal');
-        showToast('Đã lưu cài đặt API');
+        showToast('Đã lưu cài đặt API & Model');
       });
 
       // Glossary Modal
@@ -1622,7 +1811,6 @@ HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (kh
         showToast('Đã xóa lịch sử');
       });
 
-      // Close modal buttons & backdrop click
       document.querySelectorAll('[data-close]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.close));
       });

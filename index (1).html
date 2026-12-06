@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Việt–Hàn Pro Translator</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand small {
+      display: block;
+      font-weight: 500;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    /* Direction Bar */
+    .dir-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .dir-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .dir-btn:hover { color: var(--text); }
+    .dir-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .swap-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: all 0.15s;
+    }
+    .swap-btn:hover { background: var(--border); color: var(--text); }
+
+    /* Header Actions */
+    .header-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+
+    .api-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+    }
+    .api-dot.ready { background: var(--success); }
+
+    .badge-count {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    /* Tone Bar */
+    .toolbar {
+      max-width: 1440px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tone-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tone-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tone-chip:hover { border-color: var(--primary); color: var(--text); }
+    .tone-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .shortcut-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    kbd {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+    }
+
+    /* Main 2-column Workspace */
+    main {
+      max-width: 1440px;
+      width: 100%;
+      margin: 12px auto 24px;
+      padding: 0 20px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+      overflow: hidden;
+    }
+
+    .panel.drag-over {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .panel-header {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detected-pill {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 99px;
+      display: none;
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Context input */
+    .context-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .context-row label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .context-row input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* Textarea */
+    #sourceText {
+      width: 100%;
+      flex: 1;
+      min-height: 240px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      font-family: inherit;
+      background: transparent;
+    }
+    #sourceText::placeholder { color: #94a3b8; }
+
+    /* Image preview */
+    .image-preview-box {
+      display: none;
+      position: relative;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 8px;
+      background: var(--surface-2);
+      align-items: center;
+      gap: 12px;
+    }
+    .image-preview-box.has-image { display: flex; }
+    .image-preview-box img {
+      max-height: 120px;
+      max-width: 180px;
+      border-radius: 6px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .image-meta {
+      flex: 1;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .image-meta strong {
+      display: block;
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    /* Panel Footer */
+    .panel-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+    .toggle-label input { accent-color: var(--primary); width: 14px; height: 14px; cursor: pointer; }
+
+    .char-count {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Output Area */
+    .output-main {
+      min-height: 180px;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 4px 2px;
+    }
+
+    .output-main.times-font {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 17px;
+    }
+
+    .output-placeholder {
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 16px 4px;
+    }
+
+    .loading-state {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 20px 4px;
+    }
+    .loading-state.show { display: flex; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .error-banner.show { display: block; }
+
+    /* Sub-cards on Output Column */
+    .sub-cards {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .sub-cards.show { display: flex; }
+
+    .sub-card {
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .sub-card.back-trans {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
+    }
+    .sub-card.nuance {
+      background: var(--amber-soft);
+      border-color: #fde68a;
+    }
+    .sub-card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sub-card.back-trans .sub-card-title { color: #047857; }
+    .sub-card.nuance .sub-card-title { color: #b45309; }
+    .sub-card.alts .sub-card-title { color: var(--primary); }
+
+    .alt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .alt-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .alt-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .alt-item small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .alt-copy-hint {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 600;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-2);
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .field input, .field select {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13.5px;
+      outline: none;
+      font-family: inherit;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .field-hint { font-size: 12px; color: var(--text-muted); }
+
+    /* Glossary table */
+    .glossary-add {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+    }
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .glossary-row {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: var(--surface-2);
+    }
+    .glossary-row.disabled { opacity: 0.5; }
+    .icon-del {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .icon-del:hover { background: var(--danger-soft); color: var(--danger); }
+
+    /* History list */
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: var(--surface-2);
+    }
+    .history-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .history-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .history-src { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-dst { font-size: 13.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      header { grid-template-columns: 1fr; justify-items: center; }
+      .brand, .header-actions { width: 100%; justify-content: space-between; }
+      main { grid-template-columns: 1fr; }
+      .panel { min-height: 360px; }
+      .shortcut-pills { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-badge">V⇄K</div>
+      <div>
+        Việt–Hàn Pro
+        <small>Dịch đơn giản · Sát nghĩa · Không word-by-word</small>
+      </div>
+    </div>
+
+    <div class="dir-bar" role="group" aria-label="Chiều dịch">
+      <button class="dir-btn active" data-dir="auto">Tự động</button>
+      <button class="dir-btn" data-dir="vi-ko">Việt → Hàn</button>
+      <button class="dir-btn" data-dir="ko-vi">Hàn → Việt</button>
+      <button class="swap-btn" id="swapBtn" title="Đảo chiều dịch & chuyển kết quả sang ô nhập">⇄</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn" id="openGlossaryBtn" title="Từ điển thuật ngữ riêng">
+        📖 Từ điển <span class="badge-count" id="glossaryCount">0</span>
+      </button>
+      <button class="btn" id="openHistoryBtn" title="Lịch sử dịch gần đây">🕒 Lịch sử</button>
+      <button class="btn" id="openSettingsBtn" title="Cài đặt Gemini API Key">
+        <span class="api-dot" id="apiDot"></span> API Key
+      </button>
+    </div>
+  </header>
+
+  <!-- Tone Selector & Shortcuts -->
+  <div class="toolbar">
+    <div class="tone-group" id="toneGroup">
+      <button class="tone-chip active" data-tone="natural">✨ Tự nhiên &amp; Sát nghĩa</button>
+      <button class="tone-chip" data-tone="business">💼 Công sở / Gửi sếp</button>
+      <button class="tone-chip" data-tone="chat">💬 Chat nhanh / Gọn nhẹ</button>
+      <button class="tone-chip" data-tone="decode">🔍 Giải mã tin nhắn (Hàn → Việt)</button>
+    </div>
+    <div class="shortcut-pills">
+      <span><kbd>Ctrl</kbd>+<kbd>V</kbd> dán mọi lúc</span>
+      <span><kbd>Enter</kbd> dịch ngay</span>
+      <span><kbd>Shift</kbd>+<kbd>Enter</kbd> xuống dòng</span>
+      <span><kbd>Esc</kbd> xóa nhanh</span>
+    </div>
+  </div>
+
+  <!-- Main 2-Column Layout -->
+  <main>
+    <!-- LEFT COLUMN: INPUT -->
+    <section class="panel" id="inputPanel">
+      <div class="panel-header">
+        <div class="panel-title">
+          Nội dung gốc
+          <span class="detected-pill" id="detectedPill"></span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input type="file" id="imageFileInput" accept="image/*" hidden />
+          <button class="btn btn-ghost" id="uploadImgBtn" title="Tải ảnh chụp màn hình lên">🖼️ Tải ảnh</button>
+          <button class="btn btn-ghost" id="clearBtn" title="Xóa nhanh (Esc)">✕ Xóa</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="context-row">
+          <label for="contextInput">Ngữ cảnh:</label>
+          <input type="text" id="contextInput" placeholder="Tùy chọn: vd. báo cáo sếp, từ chối khéo, nhắc thanh toán..." />
+        </div>
+
+        <div class="image-preview-box" id="imagePreviewBox">
+          <img id="previewImg" alt="Ảnh chụp màn hình" />
+          <div class="image-meta">
+            <strong>Đã đính kèm ảnh chụp màn hình</strong>
+            <span id="imageInfoText">AI sẽ tự đọc chữ trong ảnh, phân biệt người nói và dịch sát nghĩa.</span>
+          </div>
+          <button class="btn" id="removeImgBtn">Bỏ ảnh</button>
+        </div>
+
+        <textarea id="sourceText" placeholder="Dán văn bản (Ctrl+V), gõ tiếng Việt/tiếng Hàn hoặc dán trực tiếp ảnh chụp tin nhắn KakaoTalk/Zalo vào đây..."></textarea>
+      </div>
+
+      <div class="panel-footer">
+        <div class="footer-toggles">
+          <label class="toggle-label" title="Nhấn Enter để dịch ngay, Shift+Enter để xuống dòng">
+            <input type="checkbox" id="enterToTranslate" checked />
+            Enter để dịch
+          </label>
+          <label class="toggle-label" title="Tự động dịch ngay khi bạn nhấn Ctrl+V">
+            <input type="checkbox" id="autoTranslateOnPaste" />
+            Tự dịch khi dán
+          </label>
+          <span class="char-count" id="charCount">0 ký tự</span>
+        </div>
+        <button class="btn btn-primary" id="translateBtn">Dịch ngay ↵</button>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: OUTPUT -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Bản dịch tự nhiên</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-ghost" id="fontToggleBtn" title="Đổi phông chữ Times New Roman">Aa Font</button>
+          <button class="btn btn-ghost" id="copyBilingualBtn" title="Sao chép song ngữ Việt - Hàn" disabled>📋 Song ngữ</button>
+          <button class="btn btn-primary" id="copyBtn" disabled>Sao chép</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="error-banner" id="errorBanner"></div>
+
+        <div class="loading-state" id="loadingState">
+          <div class="spinner"></div>
+          <span>Đang phân tích ngữ cảnh &amp; dịch sát nghĩa...</span>
+        </div>
+
+        <div class="output-main" id="outputMain">
+          <div class="output-placeholder">
+            Bản dịch sẽ hiển thị ở đây.<br /><br />
+            <strong>Mẹo dùng nhanh:</strong> Copy bất kỳ đoạn chat hoặc ảnh chụp màn hình nào → chuyển sang tab này → nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> rồi nhấn <kbd>Enter</kbd>.
+          </div>
+        </div>
+
+        <div class="sub-cards" id="subCards">
+          <div class="sub-card back-trans" id="backTransCard">
+            <div class="sub-card-title">
+              <span>🔁 Kiểm tra nghĩa (Dịch ngược)</span>
+            </div>
+            <div id="backTransText"></div>
+          </div>
+
+          <div class="sub-card nuance" id="nuanceCard">
+            <div class="sub-card-title">
+              <span>💡 Ghi chú sắc thái / Ẩn ý</span>
+            </div>
+            <div id="nuanceText"></div>
+          </div>
+
+          <div class="sub-card alts" id="altsCard">
+            <div class="sub-card-title">
+              <span>✍️ Gợi ý diễn đạt khác (bấm để chép)</span>
+            </div>
+            <div class="alt-list" id="altList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <span class="char-count" id="modelStatus">Model: gemini-2.5-flash</span>
+        <span class="char-count" id="timingInfo"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: SETTINGS (API KEY) -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ Cài đặt Gemini API</h3>
+        <button class="btn btn-ghost" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="apiKeyInput">Gemini API Key</label>
+          <input type="password" id="apiKeyInput" placeholder="Dán API Key bắt đầu bằng AIza..." autocomplete="off" />
+          <span class="field-hint">
+            Key chỉ lưu trong trình duyệt của máy bạn (localStorage), không gửi đi bất kỳ máy chủ trung gian nào. Lấy key miễn phí tại
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+          </span>
+        </div>
+        <div class="field">
+          <label for="modelSelect">Chọn Model Gemini</label>
+          <select id="modelSelect">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, chính xác, khuyên dùng)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Hiểu sắc thái &amp; ẩn ý sâu nhất)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Ổn định, phản hồi nhanh)</option>
+            <option value="custom">Tự nhập tên model khác...</option>
+          </select>
+        </div>
+        <div class="field" id="customModelField" style="display:none;">
+          <label for="customModelInput">Tên Model tùy chỉnh</label>
+          <input type="text" id="customModelInput" placeholder="vd. gemini-2.5-flash-lite" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="settingsModal">Đóng</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GLOSSARY -->
+  <div class="modal-backdrop" id="glossaryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📖 Từ điển thuật ngữ riêng (Glossary)</h3>
+        <button class="btn btn-ghost" data-close="glossaryModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="field-hint">Lưu sẵn tên riêng, chức danh, tên công ty hoặc thuật ngữ kế toán/nhân sự để AI luôn dịch cố định và đồng nhất. Bỏ tích để tạm tắt từng từ.</p>
+        <div class="glossary-add">
+          <input type="text" id="glossVi" placeholder="Tiếng Việt (vd. BHXH)" style="border:1px solid var(--border-strong);border-radius:8px;padding:8px 10px;font-size:13.5px;" />
+          <input type="text" id="glossKo" placeholder="Tiếng Hàn (vd. 사회보험)" style="border:1px solid var(--border-strong);border-radius:8px;padding:8px 10px;font-size:13.5px;" />
+          <button class="btn btn-primary" id="addGlossBtn">+ Thêm</button>
+        </div>
+        <div class="glossary-list" id="glossaryList"></div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <div style="display:flex; gap:6px;">
+          <button class="btn" id="exportGlossBtn">Xuất JSON</button>
+          <button class="btn" id="importGlossBtn">Nhập JSON</button>
+          <input type="file" id="importGlossFile" accept=".json" hidden />
+        </div>
+        <button class="btn btn-primary" data-close="glossaryModal">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTORY -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🕒 Lịch sử dịch gần đây</h3>
+        <button class="btn btn-ghost" data-close="historyModal">✕</button>
+      </div>
+      <div class="modal-body" id="historyList"></div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="btn" id="clearHistoryBtn" style="color:var(--danger);">Xóa toàn bộ</button>
+        <button class="btn btn-primary" data-close="historyModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ====== STATE & STORAGE KEYS ======
+    const KEYS = {
+      API_KEY: 'vk_pro_api_key',
+      MODEL: 'vk_pro_model',
+      CUSTOM_MODEL: 'vk_pro_custom_model',
+      GLOSSARY: 'vk_pro_glossary',
+      HISTORY: 'vk_pro_history',
+      PREFS: 'vk_pro_prefs'
+    };
+
+    const state = {
+      dir: 'auto',          // 'auto' | 'vi-ko' | 'ko-vi'
+      tone: 'natural',      // 'natural' | 'business' | 'chat' | 'decode'
+      imageBase64: null,
+      imageMime: null,
+      lastResult: null,
+      isTranslating: false,
+      timesFont: false,
+      glossary: [],
+      history: []
+    };
+
+    // ====== DOM REFS ======
+    const $ = (id) => document.getElementById(id);
+    const sourceText = $('sourceText');
+    const contextInput = $('contextInput');
+    const outputMain = $('outputMain');
+    const subCards = $('subCards');
+    const backTransCard = $('backTransCard');
+    const backTransText = $('backTransText');
+    const nuanceCard = $('nuanceCard');
+    const nuanceText = $('nuanceText');
+    const altsCard = $('altsCard');
+    const altList = $('altList');
+    const loadingState = $('loadingState');
+    const errorBanner = $('errorBanner');
+    const detectedPill = $('detectedPill');
+    const charCount = $('charCount');
+    const timingInfo = $('timingInfo');
+    const translateBtn = $('translateBtn');
+    const copyBtn = $('copyBtn');
+    const copyBilingualBtn = $('copyBilingualBtn');
+    const enterToTranslate = $('enterToTranslate');
+    const autoTranslateOnPaste = $('autoTranslateOnPaste');
+    const imagePreviewBox = $('imagePreviewBox');
+    const previewImg = $('previewImg');
+    const inputPanel = $('inputPanel');
+
+    // ====== INIT ======
+    function init() {
+      loadSettings();
+      loadGlossary();
+      loadHistory();
+      loadPrefs();
+      bindEvents();
+      sourceText.focus();
+    }
+
+    function getActiveModel() {
+      const sel = localStorage.getItem(KEYS.MODEL) || 'gemini-2.5-flash';
+      if (sel === 'custom') {
+        return (localStorage.getItem(KEYS.CUSTOM_MODEL) || 'gemini-2.5-flash').trim();
+      }
+      return sel;
+    }
+
+    function loadSettings() {
+      const key = localStorage.getItem(KEYS.API_KEY) || '';
+      const model = localStorage.getItem(KEYS.MODEL) || 'gemini-2.5-flash';
+      const customModel = localStorage.getItem(KEYS.CUSTOM_MODEL) || '';
+
+      $('apiKeyInput').value = key;
+      $('modelSelect').value = model;
+      $('customModelInput').value = customModel;
+      $('customModelField').style.display = model === 'custom' ? 'flex' : 'none';
+      $('apiDot').classList.toggle('ready', Boolean(key.trim()));
+      $('modelStatus').textContent = 'Model: ' + getActiveModel();
+    }
+
+    function loadPrefs() {
+      try {
+        const prefs = JSON.parse(localStorage.getItem(KEYS.PREFS) || '{}');
+        if (typeof prefs.enterToTranslate === 'boolean') enterToTranslate.checked = prefs.enterToTranslate;
+        if (typeof prefs.autoTranslateOnPaste === 'boolean') autoTranslateOnPaste.checked = prefs.autoTranslateOnPaste;
+        if (typeof prefs.timesFont === 'boolean') {
+          state.timesFont = prefs.timesFont;
+          outputMain.classList.toggle('times-font', state.timesFont);
+        }
+      } catch {}
+    }
+
+    function savePrefs() {
+      localStorage.setItem(KEYS.PREFS, JSON.stringify({
+        enterToTranslate: enterToTranslate.checked,
+        autoTranslateOnPaste: autoTranslateOnPaste.checked,
+        timesFont: state.timesFont
+      }));
+    }
+
+    function loadGlossary() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.GLOSSARY) || 'null');
+        if (Array.isArray(saved)) {
+          state.glossary = saved;
+        } else {
+          state.glossary = [
+            { id: 'g1', vi: 'BHXH', ko: '사회보험', active: true },
+            { id: 'g2', vi: 'Thuế TNCN', ko: '개인소득세', active: true },
+            { id: 'g3', vi: 'Tạm ứng', ko: '가불금 / 선급금', active: true }
+          ];
+          saveGlossary();
+        }
+      } catch {
+        state.glossary = [];
+      }
+      renderGlossary();
+    }
+
+    function saveGlossary() {
+      localStorage.setItem(KEYS.GLOSSARY, JSON.stringify(state.glossary));
+      renderGlossary();
+    }
+
+    function renderGlossary() {
+      const activeCount = state.glossary.filter(g => g.active).length;
+      $('glossaryCount').textContent = activeCount;
+      const list = $('glossaryList');
+      if (!state.glossary.length) {
+        list.innerHTML = '<div class="field-hint" style="text-align:center;padding:16px;">Chưa có thuật ngữ nào. Hãy thêm từ bạn hay dùng ở phía trên.</div>';
+        return;
+      }
+      list.innerHTML = state.glossary.map(item => `
+        <div class="glossary-row ${item.active ? '' : 'disabled'}">
+          <input type="checkbox" ${item.active ? 'checked' : ''} onchange="toggleGloss('${item.id}')" title="Bật/tắt thuật ngữ này" />
+          <strong>${escapeHtml(item.vi)}</strong>
+          <span>${escapeHtml(item.ko)}</span>
+          <button class="icon-del" onclick="deleteGloss('${item.id}')" title="Xóa">✕</button>
+        </div>
+      `).join('');
+    }
+
+    window.toggleGloss = function(id) {
+      const item = state.glossary.find(g => g.id === id);
+      if (item) { item.active = !item.active; saveGlossary(); }
+    };
+
+    window.deleteGloss = function(id) {
+      state.glossary = state.glossary.filter(g => g.id !== id);
+      saveGlossary();
+    };
+
+    function loadHistory() {
+      try {
+        state.history = JSON.parse(localStorage.getItem(KEYS.HISTORY) || '[]');
+      } catch { state.history = []; }
+    }
+
+    function addToHistory(entry) {
+      state.history.unshift(entry);
+      if (state.history.length > 30) state.history.pop();
+      localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history));
+    }
+
+    function renderHistory() {
+      const box = $('historyList');
+      if (!state.history.length) {
+        box.innerHTML = '<div class="field-hint" style="text-align:center;padding:24px;">Chưa có lịch sử dịch nào.</div>';
+        return;
+      }
+      box.innerHTML = state.history.map((h, idx) => `
+        <div class="history-item" onclick="restoreHistory(${idx})">
+          <div class="history-meta">
+            <span>${escapeHtml(h.dirLabel)} · ${escapeHtml(h.toneLabel)}</span>
+            <span>${escapeHtml(h.time)}</span>
+          </div>
+          <div class="history-src">${escapeHtml(h.source)}</div>
+          <div class="history-dst">${escapeHtml(h.translation)}</div>
+        </div>
+      `).join('');
+    }
+
+    window.restoreHistory = function(idx) {
+      const h = state.history[idx];
+      if (!h) return;
+      sourceText.value = h.source === '[Ảnh chụp màn hình]' ? '' : h.source;
+      updateCharCount();
+      renderResult(h.fullResult);
+      closeModal('historyModal');
+    };
+
+    // ====== SYSTEM PROMPT BUILDER ======
+    function buildPrompt() {
+      const dirMap = {
+        'auto': 'Tự động phát hiện ngôn ngữ nguồn: nếu là tiếng Việt thì dịch sang tiếng Hàn; nếu là tiếng Hàn thì dịch sang tiếng Việt. Nếu là ảnh chụp màn hình chứa tiếng Hàn thì trích xuất nội dung và dịch sang tiếng Việt (hoặc ngược lại nếu là ảnh tiếng Việt).',
+        'vi-ko': 'Dịch từ tiếng Việt sang tiếng Hàn.',
+        'ko-vi': 'Dịch từ tiếng Hàn sang tiếng Việt.'
+      };
+
+      const toneMap = {
+        'natural': 'Tự nhiên & Sát nghĩa: Câu chữ đơn giản, gãy gọn, đúng cách người bản xứ nói/viết hằng ngày. Giữ nguyên ý chính, tuyệt đối không màu mè và KHÔNG dịch word-by-word.',
+        'business': 'Công sở / Gửi cấp trên: Trang trọng, lịch sự, chuyên nghiệp. Nếu dịch sang tiếng Hàn, dùng kính ngữ chuẩn công sở (-습니다/-습니까 hoặc -아/어요 lịch sự phù hợp), chọn từ vựng thương mại tự nhiên (vd. 확인 부탁드립니다, 공유드립니다). Nếu dịch sang tiếng Việt, văn phong rành mạch, lịch sự.',
+        'chat': 'Chat nhanh / Gọn nhẹ: Ngắn gọn, đi thẳng vào vấn đề, dùng trong tin nhắn Zalo/KakaoTalk với đồng nghiệp mà vẫn giữ phép lịch sự cơ bản.',
+        'decode': 'Giải mã tin nhắn (chuyên đọc hiểu tin nhắn Hàn → Việt): Dịch cực kỳ sát nghĩa thực tế, rõ chủ ngữ/tân ngữ và mục đích người nói. Trong mục nuance_note, hãy phân tích thẳng thắn thái độ, mức độ gấp gáp, hoặc ẩn ý thực sự (nếu có) của người nhắn.'
+      };
+
+      const activeGlossary = state.glossary.filter(g => g.active);
+      const glossaryBlock = activeGlossary.length
+        ? '\nTỪ ĐIỂN THUẬT NGỮ BẮT BUỘC (ưu tiên dùng đúng các cặp từ này khi gặp):\n' +
+          activeGlossary.map(g => `- ${g.vi} = ${g.ko}`).join('\n')
+        : '';
+
+      const userCtx = contextInput.value.trim();
+      const ctxBlock = userCtx ? `\nNGỮ CẢNH BỔ SUNG TỪ NGƯỜI DÙNG: "${userCtx}"` : '';
+
+      return `Bạn là chuyên gia biên dịch song ngữ Việt – Hàn chuyên nghiệp.
+
+NGUYÊN TẮC CỐT LÕI:
+1. Dịch ĐƠN GIẢN, RÕ RÀNG, SÁT NGHĨA và TỰ NHIÊN như người bản xứ.
+2. TUYỆT ĐỐI KHÔNG dịch từng từ một (word-by-word) gây cứng nhắc, lủng củng hoặc khó hiểu. Hãy hiểu trọn vẹn ý của câu gốc rồi diễn đạt lại mượt mà bằng ngôn ngữ đích.
+3. Giữ nguyên các con số, ngày tháng, tên riêng và định dạng xuống dòng/đoạn hội thoại nếu có. Nếu đầu vào là ảnh chụp tin nhắn nhiều người nói, ghi rõ tên từng người (nếu thấy) trước lời dịch để dễ theo dõi.
+4. Hướng dịch: ${dirMap[state.dir]}
+5. Sắc thái yêu cầu: ${toneMap[state.tone]}${ctxBlock}${glossaryBlock}
+
+HÃY TRẢ VỀ DUY NHẤT MỘT OBJECT JSON HỢP LỆ theo cấu trúc sau (không thêm markdown \`\`\`json):
+{
+  "detected_lang": "Tiếng Việt → Tiếng Hàn" hoặc "Tiếng Hàn → Tiếng Việt",
+  "translation": "Bản dịch chính tự nhiên và sát nghĩa nhất",
+  "back_translation": "Dịch ngược ngắn gọn bản dịch trên về lại ngôn ngữ gốc (nếu đích là tiếng Hàn thì dịch ngược về tiếng Việt để người dùng kiểm tra độ chuẩn; nếu đích là tiếng Việt thì tóm tắt ngắn gọn ý cốt lõi bằng 1 câu tiếng Việt)",
+  "nuance_note": "Giải thích ngắn gọn (1-2 câu) bằng tiếng Việt về mức độ kính ngữ đã chọn, thái độ/ẩn ý người viết, hoặc lý do chọn cách diễn đạt này. Để chuỗi rỗng nếu câu quá đơn giản.",
+  "alternatives": [
+    { "text": "Cách diễn đạt thay thế 1 (ngắn hơn hoặc mềm mỏng hơn)", "label": "Ghi chú ngắn bằng tiếng Việt" },
+    { "text": "Cách diễn đạt thay thế 2 (trang trọng hơn hoặc trực tiếp hơn)", "label": "Ghi chú ngắn bằng tiếng Việt" }
+  ]
+}`;
+    }
+
+    // ====== API CALL ======
+    async function translate() {
+      if (state.isTranslating) return;
+
+      const apiKey = (localStorage.getItem(KEYS.API_KEY) || '').trim();
+      if (!apiKey) {
+        showError('Bạn chưa nhập Gemini API Key. Hãy bấm nút "API Key" ở góc trên bên phải để cài đặt.');
+        openModal('settingsModal');
+        return;
+      }
+
+      const text = sourceText.value.trim();
+      if (!text && !state.imageBase64) {
+        showToast('Hãy nhập văn bản hoặc dán ảnh (Ctrl+V) để dịch');
+        sourceText.focus();
+        return;
+      }
+
+      clearError();
+      setLoading(true);
+      const t0 = performance.now();
+
+      try {
+        const model = getActiveModel();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const userParts = [];
+        if (state.imageBase64) {
+          userParts.push({
+            inlineData: {
+              mimeType: state.imageMime || 'image/png',
+              data: state.imageBase64
+            }
+          });
+        }
+        if (text) {
+          userParts.push({ text: `Nội dung cần dịch:\n${text}` });
+        } else {
+          userParts.push({ text: 'Hãy đọc toàn bộ nội dung văn bản/tin nhắn trong ảnh này và dịch sát nghĩa theo đúng yêu cầu.' });
+        }
+
+        const payload = {
+          systemInstruction: { parts: [{ text: buildPrompt() }] },
+          contents: [{ role: 'user', parts: userParts }],
+          generationConfig: {
+            temperature: 0.25,
+            responseMimeType: 'application/json'
+          }
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = data?.error?.message || `Lỗi API (${res.status})`;
+          throw new Error(msg);
+        }
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!rawText) throw new Error('Không nhận được phản hồi từ Gemini. Vui lòng thử lại.');
+
+        const parsed = safeParseJson(rawText);
+        renderResult(parsed);
+
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+        timingInfo.textContent = `Hoàn tất trong ${elapsed}s`;
+
+        const toneNames = {
+          natural: 'Tự nhiên',
+          business: 'Công sở',
+          chat: 'Chat nhanh',
+          decode: 'Giải mã'
+        };
+        addToHistory({
+          source: text || '[Ảnh chụp màn hình]',
+          translation: parsed.translation,
+          dirLabel: parsed.detected_lang || state.dir,
+          toneLabel: toneNames[state.tone],
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+          fullResult: parsed
+        });
+      } catch (err) {
+        showError('Lỗi dịch: ' + err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function safeParseJson(raw) {
+      const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (match) {
+          try { return JSON.parse(match[0]); } catch {}
+        }
+        return {
+          detected_lang: '',
+          translation: cleaned,
+          back_translation: '',
+          nuance_note: '',
+          alternatives: []
+        };
+      }
+    }
+
+    function renderResult(result) {
+      state.lastResult = result;
+      outputMain.textContent = result.translation || '';
+      copyBtn.disabled = !result.translation;
+      copyBilingualBtn.disabled = !result.translation;
+
+      if (result.detected_lang) {
+        detectedPill.textContent = result.detected_lang;
+        detectedPill.style.display = 'inline-block';
+      } else {
+        detectedPill.style.display = 'none';
+      }
+
+      let anySub = false;
+
+      if (result.back_translation && result.back_translation.trim()) {
+        backTransText.textContent = result.back_translation;
+        backTransCard.style.display = 'block';
+        anySub = true;
+      } else {
+        backTransCard.style.display = 'none';
+      }
+
+      if (result.nuance_note && result.nuance_note.trim()) {
+        nuanceText.textContent = result.nuance_note;
+        nuanceCard.style.display = 'block';
+        anySub = true;
+      } else {
+        nuanceCard.style.display = 'none';
+      }
+
+      if (Array.isArray(result.alternatives) && result.alternatives.length > 0) {
+        altList.innerHTML = result.alternatives.map((alt, idx) => `
+          <div class="alt-item" onclick="copyAlt(${idx})">
+            <div>
+              <div>${escapeHtml(alt.text || '')}</div>
+              ${alt.label ? `<small>${escapeHtml(alt.label)}</small>` : ''}
+            </div>
+            <span class="alt-copy-hint">Chép</span>
+          </div>
+        `).join('');
+        altsCard.style.display = 'block';
+        anySub = true;
+      } else {
+        altsCard.style.display = 'none';
+      }
+
+      subCards.classList.toggle('show', anySub);
+    }
+
+    window.copyAlt = function(idx) {
+      const alt = state.lastResult?.alternatives?.[idx];
+      if (alt?.text) copyText(alt.text, 'Đã chép gợi ý diễn đạt!');
+    };
+
+    // ====== IMAGE HANDLING ======
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const commaIdx = dataUrl.indexOf(',');
+        state.imageBase64 = dataUrl.slice(commaIdx + 1);
+        state.imageMime = file.type;
+        previewImg.src = dataUrl;
+        imagePreviewBox.classList.add('has-image');
+        $('imageInfoText').textContent = `${file.name || 'Ảnh chụp màn hình'} (${Math.round(file.size / 1024)} KB) · Nhấn Enter để dịch ngay.`;
+        sourceText.focus();
+        showToast('Đã dán ảnh chụp màn hình');
+        if (autoTranslateOnPaste.checked) {
+          translate();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      state.imageBase64 = null;
+      state.imageMime = null;
+      previewImg.src = '';
+      imagePreviewBox.classList.remove('has-image');
+      $('imageFileInput').value = '';
+    }
+
+    function clearAll() {
+      sourceText.value = '';
+      clearImage();
+      updateCharCount();
+      clearError();
+      detectedPill.style.display = 'none';
+      state.lastResult = null;
+      copyBtn.disabled = true;
+      copyBilingualBtn.disabled = true;
+      subCards.classList.remove('show');
+      timingInfo.textContent = '';
+      outputMain.innerHTML = `
+        <div class="output-placeholder">
+          Bản dịch sẽ hiển thị ở đây.<br /><br />
+          <strong>Mẹo dùng nhanh:</strong> Copy bất kỳ đoạn chat hoặc ảnh chụp màn hình nào → chuyển sang tab này → nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> rồi nhấn <kbd>Enter</kbd>.
+        </div>`;
+      sourceText.focus();
+    }
+
+    // ====== EVENTS & FAST WORKFLOW (Ctrl+V -> Enter -> Esc) ======
+    function bindEvents() {
+      // Direction buttons
+      document.querySelectorAll('.dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.dir = btn.dataset.dir;
+        });
+      });
+
+      // Swap button
+      $('swapBtn').addEventListener('click', () => {
+        if (state.dir === 'vi-ko') state.dir = 'ko-vi';
+        else if (state.dir === 'ko-vi') state.dir = 'vi-ko';
+        document.querySelectorAll('.dir-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.dir === state.dir);
+        });
+        if (state.lastResult?.translation) {
+          sourceText.value = state.lastResult.translation;
+          clearImage();
+          updateCharCount();
+          sourceText.focus();
+          showToast('Đã đưa bản dịch sang ô nhập');
+        }
+      });
+
+      // Tone buttons
+      document.querySelectorAll('.tone-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.tone-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          state.tone = chip.dataset.tone;
+          if (state.tone === 'decode') {
+            state.dir = 'ko-vi';
+            document.querySelectorAll('.dir-btn').forEach(b => b.classList.toggle('active', b.dataset.dir === 'ko-vi'));
+          }
+          if ((sourceText.value.trim() || state.imageBase64) && state.lastResult) {
+            translate();
+          }
+        });
+      });
+
+      // Textarea input & Enter key (IME-safe for Vietnamese Telex/VNI & Korean)
+      sourceText.addEventListener('input', updateCharCount);
+      sourceText.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && enterToTranslate.checked) {
+          if (e.isComposing || e.keyCode === 229) return; // Chống lỗi bộ gõ IME
+          e.preventDefault();
+          translate();
+        }
+      });
+
+      // Global Paste (Ctrl+V anywhere on page)
+      document.addEventListener('paste', (e) => {
+        const active = document.activeElement;
+        const isOtherInput = active && active !== sourceText &&
+          (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') &&
+          !document.querySelector('.modal-backdrop.open') === false;
+
+        // If modal is open or user is typing in contextInput / settings / glossary, let default paste happen
+        if (document.querySelector('.modal-backdrop.open')) return;
+        if (active === contextInput) return;
+
+        const items = e.clipboardData?.items;
+        if (!items) return;
+
+        // Check for image first
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            e.preventDefault();
+            handleImageFile(item.getAsFile());
+            return;
+          }
+        }
+
+        // Handle text paste even if textarea wasn't focused
+        const pastedText = e.clipboardData.getData('text');
+        if (pastedText) {
+          if (active !== sourceText) {
+            e.preventDefault();
+            sourceText.value = pastedText;
+            updateCharCount();
+            sourceText.focus();
+            sourceText.setSelectionRange(sourceText.value.length, sourceText.value.length);
+            if (autoTranslateOnPaste.checked) {
+              translate();
+            }
+          } else if (autoTranslateOnPaste.checked) {
+            setTimeout(() => {
+              updateCharCount();
+              translate();
+            }, 30);
+          }
+        }
+      });
+
+      // Global Keyboard Shortcuts: Esc to clear (or close modal), Enter when image attached
+      document.addEventListener('keydown', (e) => {
+        const openModals = document.querySelectorAll('.modal-backdrop.open');
+        if (e.key === 'Escape') {
+          if (openModals.length) {
+            openModals.forEach(m => m.classList.remove('open'));
+          } else {
+            clearAll();
+            showToast('Đã xóa nhanh (Esc)');
+          }
+          return;
+        }
+        // If user pasted an image and hits Enter anywhere outside modals/context
+        if (e.key === 'Enter' && !e.shiftKey && enterToTranslate.checked && !openModals.length) {
+          const active = document.activeElement;
+          if (active !== sourceText && active !== contextInput && active.tagName !== 'BUTTON') {
+            if (sourceText.value.trim() || state.imageBase64) {
+              e.preventDefault();
+              translate();
+            }
+          }
+        }
+      });
+
+      // Drag & Drop image
+      ['dragenter', 'dragover'].forEach(ev => {
+        inputPanel.addEventListener(ev, (e) => {
+          e.preventDefault();
+          inputPanel.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        inputPanel.addEventListener(ev, (e) => {
+          e.preventDefault();
+          inputPanel.classList.remove('drag-over');
+        });
+      });
+      inputPanel.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleImageFile(file);
+      });
+
+      // Buttons
+      translateBtn.addEventListener('click', translate);
+      $('clearBtn').addEventListener('click', clearAll);
+      $('uploadImgBtn').addEventListener('click', () => $('imageFileInput').click());
+      $('imageFileInput').addEventListener('change', (e) => {
+        if (e.target.files?.[0]) handleImageFile(e.target.files[0]);
+      });
+      $('removeImgBtn').addEventListener('click', clearImage);
+
+      enterToTranslate.addEventListener('change', savePrefs);
+      autoTranslateOnPaste.addEventListener('change', savePrefs);
+
+      $('fontToggleBtn').addEventListener('click', () => {
+        state.timesFont = !state.timesFont;
+        outputMain.classList.toggle('times-font', state.timesFont);
+        savePrefs();
+        showToast(state.timesFont ? 'Đã chuyển phông Times New Roman' : 'Đã chuyển phông mặc định');
+      });
+
+      copyBtn.addEventListener('click', () => {
+        if (state.lastResult?.translation) {
+          copyText(state.lastResult.translation, 'Đã sao chép bản dịch!');
+        }
+      });
+
+      copyBilingualBtn.addEventListener('click', () => {
+        if (!state.lastResult?.translation) return;
+        const src = sourceText.value.trim();
+        const combined = src ? `${src}\n\n${state.lastResult.translation}` : state.lastResult.translation;
+        copyText(combined, 'Đã sao chép bản song ngữ!');
+      });
+
+      // Settings Modal
+      $('openSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
+      $('modelSelect').addEventListener('change', (e) => {
+        $('customModelField').style.display = e.target.value === 'custom' ? 'flex' : 'none';
+      });
+      $('saveSettingsBtn').addEventListener('click', () => {
+        localStorage.setItem(KEYS.API_KEY, $('apiKeyInput').value.trim());
+        localStorage.setItem(KEYS.MODEL, $('modelSelect').value);
+        localStorage.setItem(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
+        loadSettings();
+        closeModal('settingsModal');
+        showToast('Đã lưu cài đặt API');
+      });
+
+      // Glossary Modal
+      $('openGlossaryBtn').addEventListener('click', () => openModal('glossaryModal'));
+      $('addGlossBtn').addEventListener('click', addGlossItem);
+      $('glossKo').addEventListener('keydown', (e) => { if (e.key === 'Enter') addGlossItem(); });
+
+      $('exportGlossBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.glossary, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tu-dien-viet-han.json';
+        a.click();
+      });
+
+      $('importGlossBtn').addEventListener('click', () => $('importGlossFile').click());
+      $('importGlossFile').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const arr = JSON.parse(reader.result);
+            if (!Array.isArray(arr)) throw new Error();
+            state.glossary = arr.filter(x => x.vi && x.ko).map((x, i) => ({
+              id: x.id || ('imp_' + Date.now() + '_' + i),
+              vi: String(x.vi),
+              ko: String(x.ko),
+              active: x.active !== false
+            }));
+            saveGlossary();
+            showToast('Đã nhập từ điển thành công!');
+          } catch {
+            showToast('File JSON không hợp lệ');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // History Modal
+      $('openHistoryBtn').addEventListener('click', () => {
+        renderHistory();
+        openModal('historyModal');
+      });
+      $('clearHistoryBtn').addEventListener('click', () => {
+        state.history = [];
+        localStorage.removeItem(KEYS.HISTORY);
+        renderHistory();
+        showToast('Đã xóa lịch sử');
+      });
+
+      // Close modal buttons & backdrop click
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) bd.classList.remove('open');
+        });
+      });
+    }
+
+    function addGlossItem() {
+      const vi = $('glossVi').value.trim();
+      const ko = $('glossKo').value.trim();
+      if (!vi || !ko) {
+        showToast('Nhập đủ cả tiếng Việt và tiếng Hàn nhé');
+        return;
+      }
+      state.glossary.unshift({ id: 'g_' + Date.now(), vi, ko, active: true });
+      $('glossVi').value = '';
+      $('glossKo').value = '';
+      saveGlossary();
+      $('glossVi').focus();
+    }
+
+    // ====== HELPERS ======
+    function updateCharCount() {
+      charCount.textContent = `${sourceText.value.length.toLocaleString('vi-VN')} ký tự`;
+    }
+
+    function setLoading(flag) {
+      state.isTranslating = flag;
+      translateBtn.disabled = flag;
+      translateBtn.textContent = flag ? 'Đang dịch...' : 'Dịch ngay ↵';
+      loadingState.classList.toggle('show', flag);
+      if (flag) {
+        outputMain.style.display = 'none';
+        subCards.classList.remove('show');
+      } else {
+        outputMain.style.display = 'block';
+      }
+    }
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.classList.add('show');
+    }
+
+    function clearError() {
+      errorBanner.classList.remove('show');
+      errorBanner.textContent = '';
+    }
+
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    function copyText(txt, msg) {
+      navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(msg);
+      });
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
